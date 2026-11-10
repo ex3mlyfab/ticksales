@@ -29,10 +29,8 @@ class StorefrontPurgeCustomerDataCommand extends Command
             ->with('tenant')
             ->chunkById(100, function ($orders) use ($eraseAction, &$purged): void {
                 foreach ($orders as $order) {
-                    if ($order->tenant !== null) {
-                        $eraseAction->erase($order->tenant, $order);
-                        $purged++;
-                    }
+                    $eraseAction->erase($order->tenant, $order);
+                    $purged++;
                 }
             });
 

@@ -19,7 +19,8 @@ class TenantBrandingSettingsController extends Controller
      */
     public function edit(Request $request): Response
     {
-        $branding = $this->tenant($request)->tenantBranding;
+        $tenant = $this->tenant($request);
+        $branding = $tenant->tenantBranding;
 
         return Inertia::render('settings/branding', [
             'branding' => [

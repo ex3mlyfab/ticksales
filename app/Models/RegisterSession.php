@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\RegisterSessionFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string $register_id
+ * @property string|null $register_name
  * @property string $tenant_id
  * @property string $branch_id
  * @property int $opened_by
@@ -80,6 +82,16 @@ class RegisterSession extends Model
     public function register(): BelongsTo
     {
         return $this->belongsTo(Register::class);
+    }
+
+    /**
+     * Get the name of the register for this session.
+     */
+    protected function registerName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->register?->name,
+        );
     }
 
     /**

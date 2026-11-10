@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $inventory_id
  * @property string $quantity
  * @property string $status
+ * @property-read StorefrontOrderItem $orderItem
+ * @property-read Inventory $inventory
  */
 class StorefrontStockReservation extends Model
 {

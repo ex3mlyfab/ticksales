@@ -14,13 +14,27 @@ class StorefrontCart
     public function __construct(private StorefrontPricing $pricing) {}
 
     /**
-     * @return array<int|string, array{product_id: string, variant_id: string|null, quantity: float}>
+     * @return array<int, array{product_id: string, variant_id: string|null, quantity: float}>
      */
     public function lines(Request $request, Tenant $tenant): array
     {
         $cart = $request->session()->get($this->sessionKey($tenant), []);
+        $lines = is_array($cart) ? $cart : [];
 
-        return is_array($cart) ? $cart : [];
+        $normalized = [];
+        foreach ($lines as $line) {
+            if (! is_array($line)) {
+                continue;
+            }
+
+            $normalized[] = [
+                'product_id' => is_string($line['product_id'] ?? null) ? $line['product_id'] : '',
+                'variant_id' => is_string($line['variant_id'] ?? null) ? $line['variant_id'] : null,
+                'quantity' => is_numeric($line['quantity'] ?? null) ? (float) $line['quantity'] : 0.0,
+            ];
+        }
+
+        return $normalized;
     }
 
     /**
@@ -70,8 +84,8 @@ class StorefrontCart
 
         return collect($lines)
             ->map(function (array $line) use ($products, $variants, $tenant, $settings): array {
-                $product = $products->get($line['product_id'] ?? '');
-                $variant = isset($line['variant_id'])
+                $product = $products->get($line['product_id']);
+                $variant = $line['variant_id'] !== null
                     ? $variants->get($line['variant_id'])
                     : null;
                 $available = $product !== null
@@ -84,18 +98,17 @@ class StorefrontCart
                             && (float) $variant->selling_price > 0
                         : $variant === null);
                 $unitPrice = $available
-                    ? ($variant?->selling_price ?? $product->selling_price)
+                    ? ($variant->selling_price ?? $product->selling_price)
                     : null;
-                $quantity = is_numeric($line['quantity'] ?? null)
-                    ? (float) $line['quantity']
-                    : 0.0;
+                $quantity = $line['quantity'];
+
                 $linePricing = $available
                     ? $this->pricing->calculate($tenant, $settings, $product, $variant, $quantity)
                     : null;
 
                 return [
-                    'product_id' => (string) ($line['product_id'] ?? ''),
-                    'variant_id' => is_string($line['variant_id'] ?? null) ? $line['variant_id'] : null,
+                    'product_id' => $line['product_id'],
+                    'variant_id' => $line['variant_id'],
                     'quantity' => $quantity,
                     'name' => $available
                         ? ($variant === null ? $product->name : $product->name.' - '.$variant->name)
@@ -106,7 +119,7 @@ class StorefrontCart
                     'line_total' => $linePricing['line_total'] ?? null,
                     'tax_inclusive' => $linePricing['tax_inclusive'] ?? null,
                     'image_url' => $available
-                        ? $this->publicImageUrl($variant?->image_path ?? $product->image_path)
+                        ? $this->publicImageUrl($variant->image_path ?? $product->image_path)
                         : null,
                     'available' => $available,
                 ];

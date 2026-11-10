@@ -20,6 +20,7 @@ class ProductBrandController extends Controller
             ->map(fn (ProductBrand $brand) => [
                 'id' => $brand->id,
                 'name' => $brand->name,
+                'is_active' => $brand->is_active,
             ]);
 
         return response()->json([

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LandingController;
+use App\Http\Controllers\Web\ManualController;
 use App\Http\Controllers\Web\StorefrontCartController;
 use App\Http\Controllers\Web\StorefrontCheckoutController;
 use App\Http\Controllers\Web\StorefrontController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Web\StorefrontPaystackController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
+Route::get('/manual', ManualController::class)->name('manual.show');
 Route::get('/stores', [StorefrontController::class, 'directory'])->name('storefront.directory');
 Route::get('/marketplace', [StorefrontController::class, 'marketplace'])->name('storefront.marketplace');
 Route::get('/shop/{tenant:slug}', [StorefrontController::class, 'show'])->name('storefront.show');
@@ -96,5 +98,6 @@ require __DIR__.'/suppliers.php';
 require __DIR__.'/purchases.php';
 require __DIR__.'/pos.php';
 require __DIR__.'/sale-returns.php';
+require __DIR__.'/sales.php';
 require __DIR__.'/expenses.php';
 require __DIR__.'/reports.php';

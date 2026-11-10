@@ -1,4 +1,4 @@
-﻿import { Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import Link from '@/components/link';
 import { create, edit, destroy } from '@/routes/product-brands';
@@ -7,6 +7,7 @@ import { create, edit, destroy } from '@/routes/product-brands';
 interface ProductBrand {
     id: string;
     name: string;
+    is_active: boolean;
 }
 
 interface Props {
@@ -63,6 +64,17 @@ export default function ProductBrandIndexPage({ brands }: Props) {
                                         </p>
                                     </div>
                                     <div className="flex space-x-2">
+                                        <span
+                                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                                brand.is_active
+                                                    ? 'bg-success/10 text-forest dark:bg-success/15 dark:text-success'
+                                                    : 'bg-secondary text-secondary-foreground'
+                                            }`}
+                                        >
+                                            {brand.is_active
+                                                ? 'Active'
+                                                : 'Inactive'}
+                                        </span>
                                         <Link
                                             href={edit.url(brand.id)}
                                             className="text-sm text-muted-foreground hover:text-foreground"

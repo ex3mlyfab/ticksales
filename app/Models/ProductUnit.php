@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property string $tenant_id
  * @property string $name
  * @property string $abbreviation
+ * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -33,7 +34,20 @@ class ProductUnit extends Model
         'tenant_id',
         'name',
         'abbreviation',
+        'is_active',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
 
     /**
      * Get the tenant of the unit.

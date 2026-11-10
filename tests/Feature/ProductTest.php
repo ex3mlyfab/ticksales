@@ -27,6 +27,52 @@ test('authenticated users can view products index', function () {
         ->assertOk();
 });
 
+test('the create product page lists only active brands and units', function () {
+    $tenant = Tenant::factory()->create();
+    $user = User::factory()->create();
+    ProductBrand::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Acme']);
+    ProductUnit::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Kilogram']);
+    ProductBrand::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Inactive Brand', 'is_active' => false]);
+    ProductUnit::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Inactive Unit', 'is_active' => false]);
+
+    attachUserToTenant($user, $tenant);
+
+    actingAs($user)
+        ->withSession(['active_tenant_id' => $tenant->id])
+        ->get(route('products.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('products/create')
+            ->has('brands', 1)
+            ->where('brands.0.name', 'Acme')
+            ->has('units', 1)
+            ->where('units.0.name', 'Kilogram'));
+});
+
+test('the edit product page lists only active brands and units', function () {
+    $tenant = Tenant::factory()->create();
+    $user = User::factory()->create();
+    ProductBrand::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Acme']);
+    ProductUnit::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Kilogram']);
+    ProductBrand::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Inactive Brand', 'is_active' => false]);
+    ProductUnit::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Inactive Unit', 'is_active' => false]);
+
+    $product = Product::factory()->create(['tenant_id' => $tenant->id]);
+
+    attachUserToTenant($user, $tenant);
+
+    actingAs($user)
+        ->withSession(['active_tenant_id' => $tenant->id])
+        ->get(route('products.edit', $product->id))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('products/edit')
+            ->has('brands', 1)
+            ->where('brands.0.name', 'Acme')
+            ->has('units', 1)
+            ->where('units.0.name', 'Kilogram'));
+});
+
 test('authenticated users can create a product', function () {
     $tenant = Tenant::factory()->create();
     $user = User::factory()->create();

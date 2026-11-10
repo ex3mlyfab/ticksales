@@ -149,27 +149,34 @@ class ReportController extends Controller
             }
         }
 
-        $productPerformance = $events
+        $grouped = $events
             ->whereNotNull('product_id')
-            ->groupBy('product_id')
-            ->map(function ($rows): array {
-                $product = $rows->first()?->product;
+            ->groupBy('product_id');
 
-                return [
-                    'product_id' => $rows->first()->product_id,
-                    'name' => $product?->name ?? __('Deleted product'),
-                    'product_views' => $rows->where('event', 'product_viewed')->count(),
-                    'cart_additions' => $rows->where('event', 'cart_item_added')->count(),
-                    'cart_removals' => $rows->where('event', 'cart_item_removed')->count(),
-                ];
-            })
-            ->values()
+        $performanceRows = [];
+        foreach ($grouped as $rows) {
+            $first = $rows->first();
+            if (! $first instanceof StorefrontAnalyticsEvent) {
+                continue;
+            }
+
+            $product = $first->product;
+            $performanceRows[] = [
+                'product_id' => $first->product_id,
+                'name' => $product === null ? __('Deleted product') : $product->name,
+                'product_views' => $rows->where('event', 'product_viewed')->count(),
+                'cart_additions' => $rows->where('event', 'cart_item_added')->count(),
+                'cart_removals' => $rows->where('event', 'cart_item_removed')->count(),
+            ];
+        }
+
+        $productPerformance = collect($performanceRows)
             ->sortByDesc('product_views')
             ->take(10)
             ->values();
 
         return Inertia::render('reports/storefront-analytics', [
-            'enabled' => $tenant->tenantSetting?->is_storefront_analytics_enabled ?? false,
+            'enabled' => $tenant->tenantSetting->is_storefront_analytics_enabled,
             'summary' => [
                 'sessions' => $events->pluck('session_hash')->unique()->count(),
                 'events' => $events->count(),

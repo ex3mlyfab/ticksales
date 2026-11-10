@@ -23,12 +23,14 @@ class SaleController extends Controller
     public function index(Request $request): Response
     {
         $tenant = $request->attributes->get('tenant');
-        $user = $request->user();
 
-        // Find open register session for the current user in the active tenant
+        // Find the open register session for the active tenant. A register only
+        // ever holds a single open session (enforced by OpenRegisterAction), so
+        // the lookup is scoped to the tenant rather than the current user —
+        // otherwise a user who did not open the session can neither see it nor
+        // open the register.
         $openSession = RegisterSession::query()
             ->where('tenant_id', $tenant?->id)
-            ->where('opened_by', $user->id)
             ->where('status', 'open')
             ->with('register')
             ->first();

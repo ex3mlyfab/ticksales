@@ -3,7 +3,6 @@ import Heading from '@/components/heading';
 import Link from '@/components/link';
 import { index } from '@/routes/pos';
 
-
 interface SaleItem {
     id: string;
     name: string;
@@ -52,6 +51,12 @@ interface Props {
     branding: Branding | null;
 }
 
+const money = (value: number): string => Number(value).toFixed(2);
+
+/**
+ * Receipt styled for an 80mm thermal roll printer. The `receipt-print` class is
+ * isolated by the print stylesheet (see app.css) so only the receipt prints.
+ */
 export default function ReceiptPage({ sale, branding }: Props) {
     return (
         <>
@@ -64,104 +69,109 @@ export default function ReceiptPage({ sale, branding }: Props) {
                     description="Print or download this receipt."
                 />
 
-                <div className="rounded-xl border bg-card p-6 shadow-sm">
+                <div className="receipt-print mx-auto w-full max-w-[80mm] rounded-xl border bg-card p-5 font-mono text-xs leading-5 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none">
+                    {/* Store header */}
                     <div className="text-center">
-                        <h1 className="text-xl font-bold">
+                        <h1 className="text-base font-bold uppercase tracking-wide">
                             {branding?.business_name ?? 'Sokora'}
                         </h1>
                         {branding?.tagline && (
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground">
                                 {branding.tagline}
                             </p>
                         )}
-                        <p className="mt-2 text-sm">{sale.reference_no}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="mt-2 font-semibold">{sale.reference_no}</p>
+                        <p className="text-muted-foreground">
                             {new Date(sale.sold_at).toLocaleString()}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                            Sold by {sale.sold_by?.name ?? '—'} •{' '}
-                            {sale.branch?.name ?? '—'}
+                        <p className="text-muted-foreground">
+                            {sale.sold_by?.name ?? '—'} · {sale.branch?.name ?? '—'}
                         </p>
+                        {sale.customer && (
+                            <p className="mt-1 text-muted-foreground">
+                                Customer: {sale.customer.name}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="mt-4 border-t pt-4">
+                    <div className="my-3 border-t border-dashed" />
+
+                    {/* Line items */}
+                    <div className="space-y-1">
                         {sale.items.map((item) => (
-                            <div
-                                key={item.id}
-                                className="flex items-start justify-between py-1"
-                            >
-                                <div>
-                                    <p className="text-sm font-medium">
-                                        {item.name}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {Number(item.quantity).toFixed(4)} ×{' '}
-                                        {Number(item.unit_price).toFixed(2)}
-                                    </p>
+                            <div key={item.id}>
+                                <div className="flex items-start justify-between gap-2">
+                                    <span className="break-words">{item.name}</span>
+                                    <span className="whitespace-nowrap tabular-nums">
+                                        {money(item.total_amount)}
+                                    </span>
                                 </div>
-                                <span className="text-sm">
-                                    {Number(item.total_amount).toFixed(2)}
-                                </span>
+                                <p className="text-muted-foreground">
+                                    {Number(item.quantity).toFixed(4)} × {money(item.unit_price)}
+                                </p>
                             </div>
                         ))}
                     </div>
 
-                    <div className="mt-4 space-y-1 border-t pt-4 text-sm">
+                    <div className="my-3 border-t border-dashed" />
+
+                    {/* Totals */}
+                    <div className="space-y-1">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>{Number(sale.subtotal).toFixed(2)}</span>
+                            <span className="tabular-nums">{money(sale.subtotal)}</span>
                         </div>
                         <div className="flex justify-between">
                             <span>Discount</span>
-                            <span>
-                                {Number(sale.discount_amount).toFixed(2)}
-                            </span>
+                            <span className="tabular-nums">{money(sale.discount_amount)}</span>
                         </div>
                         <div className="flex justify-between">
                             <span>Tax</span>
-                            <span>{Number(sale.tax_amount).toFixed(2)}</span>
+                            <span className="tabular-nums">{money(sale.tax_amount)}</span>
                         </div>
-                        <div className="flex justify-between border-t pt-1 text-base font-semibold">
+                        <div className="flex justify-between border-t border-dashed pt-1 text-sm font-bold">
                             <span>Total</span>
-                            <span>{Number(sale.total_amount).toFixed(2)}</span>
+                            <span className="tabular-nums">{money(sale.total_amount)}</span>
                         </div>
                         <div className="flex justify-between">
                             <span>Paid</span>
-                            <span>{Number(sale.paid_amount).toFixed(2)}</span>
+                            <span className="tabular-nums">{money(sale.paid_amount)}</span>
                         </div>
                         {Number(sale.change_amount) > 0 && (
                             <div className="flex justify-between">
                                 <span>Change</span>
-                                <span>
-                                    {Number(sale.change_amount).toFixed(2)}
-                                </span>
+                                <span className="tabular-nums">{money(sale.change_amount)}</span>
                             </div>
                         )}
                     </div>
 
-                    <div className="mt-4 border-t pt-4">
-                        <h3 className="text-xs font-semibold text-muted-foreground">
-                            Payment Methods
-                        </h3>
+                    <div className="my-3 border-t border-dashed" />
+
+                    {/* Payments */}
+                    <div className="space-y-1">
                         {sale.payments.map((payment) => (
                             <div
                                 key={payment.id}
-                                className="flex justify-between py-1 text-sm"
+                                className="flex justify-between"
                             >
                                 <span>{payment.payment_method_name}</span>
-                                <span>{Number(payment.amount).toFixed(2)}</span>
+                                <span className="tabular-nums">{money(payment.amount)}</span>
                             </div>
                         ))}
                     </div>
 
                     {sale.note && (
-                        <p className="mt-4 border-t pt-3 text-xs text-muted-foreground italic">
+                        <p className="mt-3 border-t border-dashed pt-2 italic">
                             Note: {sale.note}
                         </p>
                     )}
+
+                    <div className="mt-4 text-center text-muted-foreground">
+                        Thank you for your business!
+                    </div>
                 </div>
 
-                <div className="flex justify-center gap-2">
+                <div className="flex justify-center gap-2 print:hidden">
                     <button
                         type="button"
                         onClick={() => window.print()}

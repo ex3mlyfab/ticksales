@@ -28,9 +28,9 @@ class StorefrontPricing
         ?ProductVariant $variant,
         float $quantity,
     ): array {
-        $unitPrice = (float) ($variant?->selling_price ?? $product->selling_price);
+        $unitPrice = (float) ($variant->selling_price ?? $product->selling_price);
         $taxRate = $this->resolveTaxRate($tenant, $settings, $product);
-        $taxPercentage = (float) ($taxRate?->rate ?? 0);
+        $taxPercentage = (float) ($taxRate->rate ?? 0);
         $isTaxInclusive = (bool) ($settings?->tax_inclusive || $taxRate?->is_inclusive);
         $lineSubtotal = round($quantity * $unitPrice, 4);
         $taxAmount = $taxPercentage === 0.0

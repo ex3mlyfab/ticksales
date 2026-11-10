@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Inventory;
 use App\Models\StorefrontOrder;
 use App\Models\StorefrontOrderEvent;
+use App\Models\StorefrontOrderItem;
 use App\Models\StorefrontStockReservation;
 use App\Models\Tenant;
 use App\Models\User;
@@ -94,7 +95,7 @@ class ManageStorefrontOrderAction
                 ]);
             }
 
-            $items = $lockedOrder->items()
+            $items = StorefrontOrderItem::query()->where('storefront_order_id', $lockedOrder->id)
                 ->with('stockReservation')
                 ->orderBy('id')
                 ->get();
@@ -216,7 +217,7 @@ class ManageStorefrontOrderAction
             }
 
             $reservations = StorefrontStockReservation::query()
-                ->whereHas('orderItem', fn ($query) => $query->where('storefront_order_id', $lockedOrder->id))
+                ->whereIn('storefront_order_item_id', StorefrontOrderItem::query()->where('storefront_order_id', $lockedOrder->id)->select('id'))
                 ->whereIn('status', ['active', 'consumed'])
                 ->with('inventory')
                 ->orderBy('inventory_id')
@@ -335,7 +336,7 @@ class ManageStorefrontOrderAction
                 return $lockedOrder;
             }
 
-            $items = $lockedOrder->items()
+            $items = StorefrontOrderItem::query()->where('storefront_order_id', $lockedOrder->id)
                 ->with('stockReservation')
                 ->orderBy('product_id')
                 ->orderBy('variant_id')

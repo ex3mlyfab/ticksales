@@ -49,7 +49,7 @@ class StorefrontCartController extends Controller
         abort_unless($product->isStorefrontListable(), 404);
         $variant = $this->validateVariant($tenant, $product, $data['variant_id'] ?? null);
         $lines = $cart->lines($request, $tenant);
-        $key = $product->id.':'.($variant?->id ?? '');
+        $key = $product->id.':'.($variant === null ? '' : $variant->id);
         $quantity = (float) ($lines[$key]['quantity'] ?? 0) + (float) $data['quantity'];
 
         if ($quantity > 9999) {
@@ -137,8 +137,10 @@ class StorefrontCartController extends Controller
 
     private function assertStorefrontEnabled(Tenant $tenant): void
     {
+        $settings = $tenant->tenantSetting;
+
         abort_unless(
-            $tenant->is_active && ($tenant->tenantSetting?->is_storefront_enabled ?? true),
+            $tenant->is_active && ($settings === null || $settings->is_storefront_enabled),
             404,
         );
     }

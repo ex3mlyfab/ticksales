@@ -45,6 +45,8 @@ class StorefrontCheckoutController extends Controller
             ->where('is_active', true)
             ->get();
 
+        $settings = $tenant->tenantSetting;
+
         return Inertia::render('storefront/checkout', [
             'store' => [
                 'name' => $tenant->name,
@@ -57,11 +59,11 @@ class StorefrontCheckoutController extends Controller
             'deliveryFee' => $mainBranches->count() === 1
                 ? $mainBranches->first()->local_delivery_fee
                 : '0.0000',
-            'bankTransferEnabled' => filled($tenant->tenantSetting?->bank_transfer_instructions),
-            'bankTransferInstructions' => $tenant->tenantSetting?->bank_transfer_instructions,
-            'pickupEnabled' => $tenant->tenantSetting?->storefront_pickup_enabled ?? true,
-            'deliveryEnabled' => $tenant->tenantSetting?->storefront_delivery_enabled ?? true,
-            'paystackEnabled' => $tenant->tenantSetting?->paystack_enabled ?? false,
+            'bankTransferEnabled' => filled($settings?->bank_transfer_instructions),
+            'bankTransferInstructions' => $settings?->bank_transfer_instructions,
+            'pickupEnabled' => $settings === null || $settings->storefront_pickup_enabled,
+            'deliveryEnabled' => $settings === null || $settings->storefront_delivery_enabled,
+            'paystackEnabled' => $settings !== null && $settings->paystack_enabled,
         ]);
     }
 
@@ -75,9 +77,10 @@ class StorefrontCheckoutController extends Controller
         $this->assertStorefrontEnabled($tenant);
 
         $data = $request->validated();
+        $settings = $tenant->tenantSetting;
         if (
-            ($data['fulfillment_method'] === 'pickup' && ! ($tenant->tenantSetting?->storefront_pickup_enabled ?? true))
-            || ($data['fulfillment_method'] === 'local_delivery' && ! ($tenant->tenantSetting?->storefront_delivery_enabled ?? true))
+            ($data['fulfillment_method'] === 'pickup' && $settings !== null && ! $settings->storefront_pickup_enabled)
+            || ($data['fulfillment_method'] === 'local_delivery' && $settings !== null && ! $settings->storefront_delivery_enabled)
         ) {
             throw ValidationException::withMessages([
                 'fulfillment_method' => 'This fulfillment method is not currently available.',
@@ -130,8 +133,10 @@ class StorefrontCheckoutController extends Controller
 
     private function assertStorefrontEnabled(Tenant $tenant): void
     {
+        $settings = $tenant->tenantSetting;
+
         abort_unless(
-            $tenant->is_active && ($tenant->tenantSetting?->is_storefront_enabled ?? true),
+            $tenant->is_active && ($settings === null || $settings->is_storefront_enabled),
             404,
         );
     }

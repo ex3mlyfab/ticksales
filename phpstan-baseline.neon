@@ -18,47 +18,6 @@ parameters:
 			count: 2
 			path: app/Actions/Inventory/TransferStockAction.php
 
-		-
-			message: '#^Access to an undefined property App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\:\:\$opening_balance\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\:\:cashMovements\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\:\:update\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Method App\\Actions\\Pos\\CloseRegisterAction\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Actions/Pos/CloseRegisterAction.php
-
-		-
-			message: '#^Method App\\Actions\\Pos\\CloseRegisterAction\:\:execute\(\) should return App\\Models\\RegisterSession but returns App\\Models\\RegisterSession\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RegisterSession\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Actions/Pos/CloseRegisterAction.php
 
 		-
 			message: '#^Method App\\Actions\\Pos\\OpenRegisterAction\:\:execute\(\) has parameter \$data with no value type specified in iterable type array\.$#'

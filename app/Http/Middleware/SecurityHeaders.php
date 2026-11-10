@@ -53,7 +53,7 @@ class SecurityHeaders
      */
     protected function buildCspPolicy(string $nonce): string
     {
-        $script = ["'self'", "'nonce-{$nonce}'"];
+        $script = ["'self'", "'nonce-{$nonce}'", "'sha256-e9EdJBA/M3o5ruBrc1LqUrOz1yuPiJZlX/SG34Efiwg='"];
         $style = ["'self'", "'nonce-{$nonce}'"];
         $connect = ["'self'"];
         $img = ["'self'", 'data:'];

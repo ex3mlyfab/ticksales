@@ -1,13 +1,14 @@
-﻿import { useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
-import { Input, Label } from '@/components/ui';
+import { Input, Label, Checkbox } from '@/components/ui';
 import { store } from '@/routes/product-brands';
 
 
 export default function ProductBrandCreatePage() {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
+        is_active: true,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -44,6 +45,17 @@ export default function ProductBrandCreatePage() {
                                     {errors.name}
                                 </p>
                             )}
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                            <Checkbox
+                                id="is_active"
+                                checked={data.is_active}
+                                onCheckedChange={(checked) =>
+                                    setData('is_active', checked === true)
+                                }
+                            />
+                            <Label htmlFor="is_active">Active</Label>
                         </div>
 
                         <div className="flex justify-end space-x-2">

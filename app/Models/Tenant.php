@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -31,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read TenantSetting|null $tenantSetting
+ * @property-read TenantBranding|null $tenantBranding
  */
 class Tenant extends Model
 {
@@ -288,16 +291,20 @@ class Tenant extends Model
 
     /**
      * Get the settings for the tenant.
+     *
+     * @return HasOne<TenantSetting, $this>
      */
-    public function tenantSetting()
+    public function tenantSetting(): HasOne
     {
         return $this->hasOne(TenantSetting::class);
     }
 
     /**
      * Get the branding for the tenant.
+     *
+     * @return HasOne<TenantBranding, $this>
      */
-    public function tenantBranding()
+    public function tenantBranding(): HasOne
     {
         return $this->hasOne(TenantBranding::class);
     }
@@ -344,8 +351,10 @@ class Tenant extends Model
 
     /**
      * Get the products for the tenant.
+     *
+     * @return HasMany<Product, $this>
      */
-    public function products()
+    public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }

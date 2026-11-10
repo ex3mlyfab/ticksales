@@ -25,6 +25,7 @@ class UpdateProductUnitRequest extends FormRequest
             'tenant_id' => ['required', 'string', 'exists:tenants,id'],
             'name' => ['required', 'string', 'max:255'],
             'abbreviation' => ['nullable', 'string', 'max:20'],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 }

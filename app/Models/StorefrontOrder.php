@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\StorefrontOrderFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $provider_event_id
  * @property string|null $carrier_name
  * @property string|null $tracking_number
+ * @property-read Tenant $tenant
+ * @property-read Branch $branch
+ * @property-read User|null $customer
+ * @property-read Collection<int, StorefrontOrderItem> $items
+ * @property-read Collection<int, StorefrontOrderEvent> $events
  */
 class StorefrontOrder extends Model
 {

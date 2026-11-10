@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  * @property string $amount
  * @property string|null $reference
  * @property Carbon|null $created_at
+ * @property-read Sale $sale
+ * @property-read PaymentMethod|null $paymentMethod
  */
 class SalePayment extends Model
 {

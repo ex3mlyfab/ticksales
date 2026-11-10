@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $line_subtotal
  * @property string $line_total
  * @property bool $tax_inclusive
+ * @property-read StorefrontStockReservation|null $stockReservation
  */
 class StorefrontOrderItem extends Model
 {

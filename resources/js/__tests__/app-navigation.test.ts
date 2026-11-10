@@ -14,13 +14,15 @@ describe('app navigation permissions', () => {
             ['Dashboard', 'Dashboard'],
             ['Catalog', 'Products'],
             ['Expenses', 'Expenses'],
+            ['Settings', 'User manual'],
         ]);
     });
 
-    it('keeps the dashboard available when no permissions are granted', () => {
+    it('keeps the dashboard and manual available when no permissions are granted', () => {
         const sections = getAppNavigation([]);
 
-        expect(sections).toHaveLength(1);
+        expect(sections).toHaveLength(2);
         expect(sections[0].items[0].title).toBe('Dashboard');
+        expect(sections[1].items[0].title).toBe('User manual');
     });
 });

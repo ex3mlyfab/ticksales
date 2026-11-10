@@ -24,6 +24,7 @@ class StoreProductBrandRequest extends FormRequest
         return [
             'tenant_id' => ['required', 'string'],
             'name' => ['required', 'string', 'max:255'],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 }

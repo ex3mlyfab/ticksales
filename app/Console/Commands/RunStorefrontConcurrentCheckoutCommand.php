@@ -37,7 +37,7 @@ class RunStorefrontConcurrentCheckoutCommand extends Command
         if (! is_file($startFile)) {
             $this->output->writeln(json_encode([
                 'result' => 'barrier_timeout',
-            ]));
+            ], JSON_THROW_ON_ERROR));
 
             return 1;
         }
@@ -65,14 +65,14 @@ class RunStorefrontConcurrentCheckoutCommand extends Command
             $this->output->writeln(json_encode([
                 'result' => 'success',
                 'order_id' => $order->id,
-            ]));
+            ], JSON_THROW_ON_ERROR));
 
             return 0;
         } catch (ValidationException $exception) {
             $this->output->writeln(json_encode([
                 'result' => 'validation',
                 'errors' => $exception->errors(),
-            ]));
+            ], JSON_THROW_ON_ERROR));
 
             return 0;
         } catch (Throwable $exception) {
@@ -80,7 +80,7 @@ class RunStorefrontConcurrentCheckoutCommand extends Command
                 'result' => 'error',
                 'class' => $exception::class,
                 'message' => $exception->getMessage(),
-            ]));
+            ], JSON_THROW_ON_ERROR));
 
             return 1;
         }

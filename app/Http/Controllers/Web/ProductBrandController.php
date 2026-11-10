@@ -50,6 +50,7 @@ class ProductBrandController extends Controller
         $brand = ProductBrand::query()->create([
             'tenant_id' => $tenant?->id,
             'name' => $validated['name'],
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         $auditService->created($brand, ['event' => 'product_brand.created']);
@@ -79,6 +80,7 @@ class ProductBrandController extends Controller
 
         $productBrand->update([
             'name' => $validated['name'],
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         $auditService->updated($productBrand, $validated);

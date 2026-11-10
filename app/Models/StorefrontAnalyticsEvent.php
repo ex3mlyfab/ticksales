@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $variant_id
  * @property string $event
  * @property string $session_hash
+ * @property-read Tenant $tenant
+ * @property-read Product|null $product
  */
 class StorefrontAnalyticsEvent extends Model
 {

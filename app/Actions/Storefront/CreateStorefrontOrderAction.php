@@ -46,7 +46,7 @@ class CreateStorefrontOrderAction
 
             abort_unless(
                 $lockedTenant->is_active
-                    && ($lockedTenant->tenantSetting?->is_storefront_enabled ?? true),
+                    && ($lockedTenant->tenantSetting === null || $lockedTenant->tenantSetting->is_storefront_enabled),
                 404,
             );
 
@@ -134,7 +134,7 @@ class CreateStorefrontOrderAction
                             ->lockForUpdate()
                             ->get()
                             ->sum('quantity');
-                    $availableQuantity = (float) ($inventory?->quantity ?? 0) - $reservedQuantity;
+                    $availableQuantity = (float) ($inventory === null ? 0 : $inventory->quantity) - $reservedQuantity;
 
                     if ($availableQuantity < $quantity) {
                         throw ValidationException::withMessages([
@@ -152,7 +152,7 @@ class CreateStorefrontOrderAction
                     'quantity' => $quantity,
                     ...$pricing,
                     'name' => $variant === null ? $product->name : $product->name.' - '.$variant->name,
-                    'sku' => $variant?->sku ?? $product->sku,
+                    'sku' => $variant === null ? $product->sku : ($variant->sku ?? $product->sku),
                 ];
             }
 
@@ -227,7 +227,7 @@ class CreateStorefrontOrderAction
     }
 
     /**
-     * @param  array<int|string, array<string, mixed>>  $cart
+     * @param  array<int|string, mixed>  $cart
      * @return array<string, array{product_id: string, variant_id: string|null, quantity: float}>
      */
     private function normalizeCart(array $cart): array

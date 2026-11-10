@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,7 +45,15 @@ class BrandingController extends Controller
                 Storage::disk('public')->delete($setting->logo_path);
             }
 
-            $setting->logo_path = $request->file('logo')->store('branding', 'public');
+            $logoPath = $request->file('logo')->store('branding', 'public');
+
+            if ($logoPath === false) {
+                throw ValidationException::withMessages([
+                    'logo' => 'The logo could not be uploaded.',
+                ]);
+            }
+
+            $setting->logo_path = $logoPath;
         }
 
         $setting->app_name = $validated['app_name'];

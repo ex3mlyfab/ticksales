@@ -23,6 +23,7 @@ class ProductBrandFactory extends Factory
         return [
             'tenant_id' => Tenant::factory(),
             'name' => fake()->unique()->company(),
+            'is_active' => true,
         ];
     }
 }

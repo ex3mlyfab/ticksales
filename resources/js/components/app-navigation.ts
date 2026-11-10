@@ -1,6 +1,7 @@
 import {
     ArrowLeftRight,
     BarChart3,
+    BookOpen,
     Boxes,
     ClipboardList,
     CreditCard,
@@ -19,6 +20,7 @@ import {
     Users,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import manualRoutes from '@/routes/manual';
 import { index as customersIndex } from '@/routes/customers';
 import { index as customerGroupsIndex } from '@/routes/customer-groups';
 import { index as discountsIndex } from '@/routes/discounts';
@@ -46,6 +48,7 @@ import {
 import { index as registersIndex } from '@/routes/registers';
 import { index as registerSessionsIndex } from '@/routes/register-sessions';
 import { index as saleReturnsIndex } from '@/routes/sale-returns';
+import { index as salesIndex } from '@/routes/sales';
 import { index as stockAdjustmentsIndex } from '@/routes/stock-adjustments';
 import { index as stockTransfersIndex } from '@/routes/stock-transfers';
 import { index as storefrontOrdersIndex } from '@/routes/tenant/storefront/orders';
@@ -80,6 +83,12 @@ const appNavigation: AppNavSection[] = [
     {
         title: 'Sales',
         items: [
+            {
+                title: 'Sales records',
+                href: salesIndex(),
+                icon: ReceiptText,
+                permission: 'sales.view',
+            },
             {
                 title: 'Point of sale',
                 href: posIndex(),
@@ -306,6 +315,11 @@ const appNavigation: AppNavSection[] = [
                 icon: Settings,
                 permission: 'settings.view',
             },
+            {
+                title: 'User manual',
+                href: manualRoutes.show(),
+                icon: BookOpen,
+            },
         ],
     },
 ];
@@ -314,18 +328,23 @@ export function getAppNavigation(
     permissions: string[],
     tenantId: string | null = null,
 ): AppNavSection[] {
-    const navigation = appNavigation
-        .map((section) => ({
-            ...section,
-            items: section.items.filter(
-                (item) =>
-                    item.permission === undefined ||
-                    permissions.includes(item.permission),
-            ),
-        }));
-    const salesSection = navigation.find((section) => section.title === 'Sales');
+    const navigation = appNavigation.map((section) => ({
+        ...section,
+        items: section.items.filter(
+            (item) =>
+                item.permission === undefined ||
+                permissions.includes(item.permission),
+        ),
+    }));
+    const salesSection = navigation.find(
+        (section) => section.title === 'Sales',
+    );
 
-    if (tenantId !== null && permissions.includes('sales.view') && salesSection !== undefined) {
+    if (
+        tenantId !== null &&
+        permissions.includes('sales.view') &&
+        salesSection !== undefined
+    ) {
         salesSection.items.splice(1, 0, {
             title: 'Online orders',
             href: storefrontOrdersIndex({ tenant: tenantId }),

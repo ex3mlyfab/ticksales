@@ -19,20 +19,22 @@ class TenantStorefrontSettingsController extends Controller
         $tenant = app(TenantContext::class)->getTenant();
         abort_if($tenant === null, 403);
 
+        $settings = $tenant->tenantSetting;
+
         return Inertia::render('settings/tenant', [
             'currency' => $tenant->currency,
             'storefront' => [
-                'is_storefront_enabled' => $tenant->tenantSetting?->is_storefront_enabled ?? true,
-                'is_storefront_analytics_enabled' => $tenant->tenantSetting?->is_storefront_analytics_enabled ?? false,
-                'bank_transfer_instructions' => $tenant->tenantSetting?->bank_transfer_instructions,
-                'storefront_description' => $tenant->tenantSetting?->storefront_description,
-                'storefront_email' => $tenant->tenantSetting?->storefront_email,
-                'storefront_phone' => $tenant->tenantSetting?->storefront_phone,
-                'storefront_policy' => $tenant->tenantSetting?->storefront_policy,
-                'storefront_pickup_enabled' => $tenant->tenantSetting?->storefront_pickup_enabled ?? true,
-                'storefront_delivery_enabled' => $tenant->tenantSetting?->storefront_delivery_enabled ?? true,
-                'paystack_enabled' => $tenant->tenantSetting?->paystack_enabled ?? false,
-                'paystack_configured' => filled($tenant->tenantSetting?->paystack_secret),
+                'is_storefront_enabled' => $settings ? $settings->is_storefront_enabled : true,
+                'is_storefront_analytics_enabled' => $settings ? $settings->is_storefront_analytics_enabled : false,
+                'bank_transfer_instructions' => $settings?->bank_transfer_instructions,
+                'storefront_description' => $settings?->storefront_description,
+                'storefront_email' => $settings?->storefront_email,
+                'storefront_phone' => $settings?->storefront_phone,
+                'storefront_policy' => $settings?->storefront_policy,
+                'storefront_pickup_enabled' => $settings ? $settings->storefront_pickup_enabled : true,
+                'storefront_delivery_enabled' => $settings ? $settings->storefront_delivery_enabled : true,
+                'paystack_enabled' => $settings ? $settings->paystack_enabled : false,
+                'paystack_configured' => filled($settings?->paystack_secret),
             ],
             'branches' => $tenant->branches()
                 ->where('is_active', true)
@@ -62,7 +64,7 @@ class TenantStorefrontSettingsController extends Controller
         $tenant = app(TenantContext::class)->getTenant();
         abort_if($tenant === null, 403);
 
-        $settings = $tenant->tenantSetting()->firstOrCreate([]);
+        $settings = TenantSetting::query()->firstOrCreate(['tenant_id' => $tenant->id]);
         $oldValues = $settings->getAttributes();
         $paystackSecret = $validated['paystack_secret'] ?? null;
         unset($validated['paystack_secret']);

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\SaleFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $offline_created_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Tenant $tenant
+ * @property-read Branch|null $branch
+ * @property-read RegisterSession|null $registerSession
+ * @property-read Customer|null $customer
+ * @property-read User|null $soldBy
+ * @property-read Collection<int, SaleItem> $items
+ * @property-read Collection<int, SalePayment> $payments
+ * @property-read Collection<int, SaleReturn> $returns
  */
 class Sale extends Model
 {

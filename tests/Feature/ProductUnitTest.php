@@ -98,6 +98,54 @@ test('authenticated users can delete a product unit', function () {
     expect($foundUnit->trashed())->toBeTrue();
 });
 
+test('authenticated users can create an inactive product unit', function () {
+    $tenant = Tenant::factory()->create();
+    $user = User::factory()->create();
+
+    attachUserToTenant($user, $tenant);
+
+    actingAs($user)
+        ->withSession(['active_tenant_id' => $tenant->id])
+        ->post(route('product-units.store'), [
+            'tenant_id' => $tenant->id,
+            'name' => 'Retired Unit',
+            'abbreviation' => 'ru',
+            'is_active' => false,
+        ])
+        ->assertRedirect(route('product-units.index'));
+
+    $unit = ProductUnit::query()->where('name', 'Retired Unit')->first();
+
+    expect($unit)->not->toBeNull();
+    expect($unit->is_active)->toBeFalse();
+});
+
+test('authenticated users can deactivate a product unit', function () {
+    $tenant = Tenant::factory()->create();
+    $user = User::factory()->create();
+
+    attachUserToTenant($user, $tenant);
+
+    $unit = ProductUnit::factory()->create([
+        'tenant_id' => $tenant->id,
+        'name' => 'Live Unit',
+    ]);
+
+    $unitId = $unit->id;
+
+    actingAs($user)
+        ->withSession(['active_tenant_id' => $tenant->id])
+        ->put(route('product-units.update', $unitId), [
+            'tenant_id' => $tenant->id,
+            'name' => 'Live Unit',
+            'abbreviation' => 'lu',
+            'is_active' => false,
+        ])
+        ->assertRedirect(route('product-units.index'));
+
+    expect($unit->refresh()->is_active)->toBeFalse();
+});
+
 test('users cannot access other tenants product units', function () {
     $tenant = Tenant::factory()->create();
     $otherTenant = Tenant::factory()->create();

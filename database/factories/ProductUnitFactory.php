@@ -24,6 +24,7 @@ class ProductUnitFactory extends Factory
             'tenant_id' => Tenant::factory(),
             'name' => fake()->unique()->word(),
             'abbreviation' => fake()->unique()->lexify('??'),
+            'is_active' => true,
         ];
     }
 }

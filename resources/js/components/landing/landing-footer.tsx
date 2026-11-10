@@ -1,7 +1,8 @@
-﻿import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import Brand from '@/components/landing/brand';
 import { dashboard, login, register } from '@/routes';
+import manualRoutes from '@/routes/manual';
 import { marketplace } from '@/routes/storefront';
 
 const productLinks = [
@@ -50,6 +51,14 @@ export default function LandingFooter() {
                                         className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                                     >
                                         Marketplace
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href={manualRoutes.show()}
+                                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                    >
+                                        User manual
                                     </Link>
                                 </li>
                             </ul>

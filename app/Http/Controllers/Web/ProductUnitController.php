@@ -51,6 +51,7 @@ class ProductUnitController extends Controller
             'tenant_id' => $tenant?->id,
             'name' => $validated['name'],
             'abbreviation' => $validated['abbreviation'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         $auditService->created($unit, ['event' => 'product_unit.created']);
@@ -88,6 +89,7 @@ class ProductUnitController extends Controller
         $productUnit->update([
             'name' => $validated['name'],
             'abbreviation' => $validated['abbreviation'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         $auditService->updated($productUnit, $validated);

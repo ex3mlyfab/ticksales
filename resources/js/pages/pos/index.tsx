@@ -176,6 +176,16 @@ export default function PosIndexPage({
         paymentMethod !== '' &&
         amountTendered >= total;
 
+    const checkoutBlockedReason = !openSession
+        ? 'Open a register to enable checkout.'
+        : cart.length === 0
+          ? 'Add products to the cart.'
+          : paymentMethod === ''
+            ? 'Select a payment method.'
+            : amountTendered < total
+              ? `Enter at least the total (${total.toFixed(2)}) as the amount tendered.`
+              : null;
+
     const submit = async () => {
         const salePayload = {
             branch_id: openSession?.branch_id ?? null,
@@ -252,7 +262,7 @@ export default function PosIndexPage({
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-medium">
-                                    Register {openSession.register_name} â€” Open
+                                    Register {openSession.register_name} — Open
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                     Opening balance:{' '}
@@ -373,7 +383,7 @@ export default function PosIndexPage({
                                                         }
                                                         className="h-6 w-6 rounded-full border text-xs"
                                                     >
-                                                        âˆ’
+                                                        −
                                                     </button>
                                                     <input
                                                         type="number"
@@ -522,9 +532,13 @@ export default function PosIndexPage({
                                         </Label>
                                         <select
                                             value={paymentMethod}
-                                            onChange={(e) =>
-                                                setPaymentMethod(e.target.value)
-                                            }
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                setPaymentMethod(value);
+                                                setAmountTendered(
+                                                    value !== '' ? total : 0,
+                                                );
+                                            }}
                                             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
                                         >
                                             <option value="">
@@ -588,9 +602,15 @@ export default function PosIndexPage({
                                               : 'Queue Sale (Offline)'}
                                     </Button>
 
+                                    {checkoutBlockedReason && (
+                                        <p className="mt-2 text-center text-xs text-muted-foreground">
+                                            {checkoutBlockedReason}
+                                        </p>
+                                    )}
+
                                     {!isOnline && (
                                         <p className="mt-2 text-center text-xs text-warning">
-                                            Offline â€” {pendingCount} sale(s)
+                                            Offline — {pendingCount} sale(s)
                                             queued for sync.
                                         </p>
                                     )}
@@ -604,7 +624,7 @@ export default function PosIndexPage({
 
                                     {syncing && (
                                         <p className="mt-2 text-center text-xs text-muted-foreground">
-                                            Syncing queued salesâ€¦
+                                            Syncing queued sales…
                                         </p>
                                     )}
 

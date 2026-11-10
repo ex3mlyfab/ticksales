@@ -1,5 +1,5 @@
-﻿import { useForm } from '@inertiajs/react';
-import { Input, Label } from '@/components/ui';
+import { useForm } from '@inertiajs/react';
+import { Input, Label, Checkbox } from '@/components/ui';
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 
@@ -12,6 +12,7 @@ interface ProductUnit {
     id: string;
     name: string;
     abbreviation: string | null;
+    is_active: boolean;
 }
 
 interface Props {
@@ -22,6 +23,7 @@ export default function ProductUnitEditPage({ unit }: Props) {
     const form = useForm({
         name: unit.name,
         abbreviation: unit.abbreviation || '',
+        is_active: unit.is_active,
     });
 
     return (
@@ -78,6 +80,20 @@ export default function ProductUnitEditPage({ unit }: Props) {
                                             {errors.abbreviation}
                                         </p>
                                     )}
+                                </div>
+
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id="is_active"
+                                        checked={form.data.is_active}
+                                        onCheckedChange={(checked) =>
+                                            form.setData(
+                                                'is_active',
+                                                checked === true,
+                                            )
+                                        }
+                                    />
+                                    <Label htmlFor="is_active">Active</Label>
                                 </div>
 
                                 <div className="flex gap-2">
