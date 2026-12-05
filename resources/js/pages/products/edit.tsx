@@ -1,11 +1,12 @@
 ﻿import { useForm } from '@inertiajs/react';
 import { Checkbox, Input, Label } from '@/components/ui';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
 
 import { Button } from '@/components/ui/button';
 import Link from '@/components/link';
-import { update, index } from '@/routes/products';
+import { update, index, variants as variantsRoutes } from '@/routes/products';
+import { Package } from 'lucide-react';
 
 
 interface Product {
@@ -47,6 +48,9 @@ export default function ProductEditPage({
     units,
     taxRates,
 }: Props) {
+    const { permissions } = usePage().props as { permissions: string[] };
+    const canUpdate = permissions.includes('products.update');
+
     const form = useForm({
         category_id: product.category_id,
         brand_id: product.brand_id,
@@ -381,20 +385,29 @@ export default function ProductEditPage({
                                 </div>
 
                                 <div className="flex flex-wrap gap-x-6 gap-y-3">
-                                    <div className="flex items-center space-x-2">
-                                        <Checkbox
-                                            id="has_variants"
-                                            name="has_variants"
-                                            checked={form.data.has_variants}
-                                            onCheckedChange={(checked) => form.setData('has_variants', checked === true)}
-                                        />
-                                        <Label
-                                            htmlFor="has_variants"
-                                            className="text-sm"
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id="has_variants"
+                                        name="has_variants"
+                                        checked={form.data.has_variants}
+                                        onCheckedChange={(checked) => form.setData('has_variants', checked === true)}
+                                    />
+                                    <Label
+                                        htmlFor="has_variants"
+                                        className="text-sm"
+                                    >
+                                        Has variants
+                                    </Label>
+                                    {form.data.has_variants && canUpdate && (
+                                        <Link
+                                            href={variantsRoutes.index.url({ product: product.id })}
+                                            className="ml-2 flex items-center gap-1 text-xs text-primary hover:underline"
                                         >
-                                            Has variants
-                                        </Label>
-                                    </div>
+                                            <Package className="size-3" />
+                                            Manage variants
+                                        </Link>
+                                    )}
+                                </div>
 
                                     <div className="flex items-center space-x-2">
                                         <Checkbox

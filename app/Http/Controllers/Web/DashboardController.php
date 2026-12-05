@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Inventory;
+use App\Models\Role;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Tenant;
+use App\Models\TenantUser;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,13 +24,65 @@ class DashboardController extends Controller
      */
     public function index(): Response
     {
-        // The active tenant is always the user's own tenant: SetTenantContext
-        // only ever resolves tenants the user belongs to.
         $tenant = app(TenantContext::class)->getTenant();
+
+        if ($tenant === null) {
+            $user = request()->user();
+
+            if ($user !== null && ! $user->is_platform_admin) {
+                $tenant = $this->ensureTenantForUser($user);
+            }
+        }
 
         $branchId = $tenant !== null ? $this->resolveBranchId(request(), $tenant) : null;
 
         return $this->renderDashboard($tenant, $branchId);
+    }
+
+    /**
+     * Ensure the user has a tenant, creating one if necessary.
+     */
+    protected function ensureTenantForUser($user): ?Tenant
+    {
+        $existingTenant = $user->tenants()->wherePivot('is_active', true)->first();
+
+        if ($existingTenant !== null) {
+            return $existingTenant;
+        }
+
+        return DB::transaction(function () use ($user) {
+            $slug = Str::slug($user->name);
+            $originalSlug = $slug;
+            $counter = 1;
+            while (Tenant::query()->where('slug', $slug)->exists()) {
+                $slug = $originalSlug.'-'.$counter++;
+            }
+
+            $tenant = Tenant::create([
+                'name' => $user->name.'\'s Store',
+                'slug' => $slug,
+                'email' => $user->email,
+                'currency' => 'NGN',
+                'timezone' => 'Africa/Lagos',
+                'locale' => 'en',
+                'plan' => 'basic',
+                'trial_ends_at' => now()->addDays(14),
+                'is_active' => true,
+            ]);
+
+            $role = Role::query()->where('name', 'tenant_owner')->first();
+
+            TenantUser::create([
+                'tenant_id' => $tenant->id,
+                'user_id' => $user->id,
+                'role_id' => $role?->id,
+                'is_owner' => true,
+                'is_active' => true,
+                'joined_at' => now(),
+            ]);
+
+            return $tenant;
+        });
     }
 
     /**

@@ -23,13 +23,21 @@
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vite-plus/test';
 
 import { App, http } from '@inertiajs/react';
 
 // React 19 requires this flag to use `act()` outside of a testing library.
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-    true;
+(
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 interface CapturedRequest {
     method: string;
@@ -165,17 +173,21 @@ describe('page modules evaluate without throwing', () => {
         expect(pagePaths.length).toBeGreaterThan(50);
     });
 
-    it.each(pagePaths)('imports %s without throwing', async (path) => {
-        const module = await pageModules[path]();
+    it.each(pagePaths)(
+        'imports %s without throwing',
+        async (path) => {
+            const module = await pageModules[path]();
 
-        expect(module.default).toBeTypeOf('function');
-    }, 30000);
+            expect(module.default).toBeTypeOf('function');
+        },
+        30000,
+    );
 });
 
 describe('controlled form pages render and submit to the right route', () => {
     it('renders the discount create page', async () => {
-        const { default: DiscountCreatePage } = await import('../pages/discounts/create'
-        );
+        const { default: DiscountCreatePage } =
+            await import('../pages/discounts/create');
 
         const container = await renderPage(DiscountCreatePage);
 
@@ -184,8 +196,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the discount create form to POST /discounts', async () => {
-        const { default: DiscountCreatePage } = await import('../pages/discounts/create'
-        );
+        const { default: DiscountCreatePage } =
+            await import('../pages/discounts/create');
 
         const container = await renderPage(DiscountCreatePage);
 
@@ -204,8 +216,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the discount edit form to PUT /discounts/{id}', async () => {
-        const { default: DiscountEditPage } = await import('../pages/discounts/edit'
-        );
+        const { default: DiscountEditPage } =
+            await import('../pages/discounts/edit');
 
         const container = await renderPage(DiscountEditPage, {
             discount: {
@@ -236,8 +248,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the customer create form to POST /customers', async () => {
-        const { default: CustomerCreatePage } = await import('../pages/customers/create'
-        );
+        const { default: CustomerCreatePage } =
+            await import('../pages/customers/create');
 
         const container = await renderPage(CustomerCreatePage, {
             groups: [{ id: 'grp_1', name: 'Retail' }],
@@ -258,8 +270,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the product create form to POST /products', async () => {
-        const { default: ProductCreatePage } = await import('../pages/products/create'
-        );
+        const { default: ProductCreatePage } =
+            await import('../pages/products/create');
 
         const container = await renderPage(ProductCreatePage, {
             categories: [{ id: 'cat_1', name: 'Electronics' }],
@@ -283,8 +295,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the supplier create form to POST /suppliers', async () => {
-        const { default: SupplierCreatePage } = await import('../pages/suppliers/create'
-        );
+        const { default: SupplierCreatePage } =
+            await import('../pages/suppliers/create');
 
         const container = await renderPage(SupplierCreatePage);
 
@@ -303,8 +315,8 @@ describe('controlled form pages render and submit to the right route', () => {
     });
 
     it('submits the tax rate create form to POST /tax-rates', async () => {
-        const { default: TaxRateCreatePage } = await import('../pages/tax-rates/create'
-        );
+        const { default: TaxRateCreatePage } =
+            await import('../pages/tax-rates/create');
 
         const container = await renderPage(TaxRateCreatePage);
 
