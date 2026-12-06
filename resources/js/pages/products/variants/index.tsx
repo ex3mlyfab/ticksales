@@ -1,9 +1,15 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ChevronRight, Edit, Package, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { index as productsIndex, variants as variantsRoutes } from '@/routes/products';
+import { index as productsIndex } from '@/routes/products';
+import {
+    create as variantsCreate,
+    destroy as variantsDestroy,
+    edit as variantsEdit,
+} from '@/routes/products/variants';
 import type { RouteDefinition } from '@/wayfinder';
 
 type Variant = {
@@ -29,7 +35,7 @@ type Props = {
 export default function ProductVariantsIndex({ product, variants }: Props) {
     const { canUpdate } = usePage().props.permissions as { canUpdate: boolean };
 
-    const [deleteVariantId, setDeleteVariantId] = React.useState<string | null>(null);
+    const [deleteVariantId, setDeleteVariantId] = useState<string | null>(null);
 
     const handleDelete = (variantId: string) => {
         setDeleteVariantId(variantId);
@@ -38,7 +44,7 @@ export default function ProductVariantsIndex({ product, variants }: Props) {
     const confirmDelete = () => {
         if (!deleteVariantId) return;
         router.delete(
-            variantsRoutes.destroy.url({ product: product.id, variant: deleteVariantId }),
+            variantsDestroy.url({ product: product.id, variant: deleteVariantId }),
             {
                 onSuccess: () => setDeleteVariantId(null),
             },
@@ -67,7 +73,7 @@ export default function ProductVariantsIndex({ product, variants }: Props) {
                     </div>
                     {canUpdate && (
                         <Link
-                            href={variantsRoutes.create.url({ product: product.id })}
+                            href={variantsCreate.url({ product: product.id })}
                             className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                         >
                             <Plus className="size-4" />
@@ -89,7 +95,7 @@ export default function ProductVariantsIndex({ product, variants }: Props) {
                             </div>
                             {canUpdate && (
                                 <Link
-                                    href={variantsRoutes.create.url({ product: product.id })}
+                                    href={variantsCreate.url({ product: product.id })}
                                     className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 mt-2"
                                 >
                                     <Plus className="size-4" />
@@ -137,7 +143,7 @@ export default function ProductVariantsIndex({ product, variants }: Props) {
                                     <div className="flex items-center gap-2 shrink-0">
                                         {canUpdate && (
                                             <Link
-                                                href={variantsRoutes.edit.url({ product: product.id, variant: variant.id })}
+                                                href={variantsEdit.url({ product: product.id, variant: variant.id })}
                                                 className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                                                 title="Edit variant"
                                             >

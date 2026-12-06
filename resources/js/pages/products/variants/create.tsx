@@ -7,7 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from '@/components/link';
 import { ChevronRight } from 'lucide-react';
-import { variants as variantsRoutes } from '@/routes/products';
+import {
+    index as variantsIndex,
+    store as variantsStore,
+} from '@/routes/products/variants';
 
 type Props = {
     product: {
@@ -29,7 +32,7 @@ export default function ProductVariantCreatePage({ product }: Props) {
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.post(variantsRoutes.store.url({ product: product.id }), {
+        form.post(variantsStore.url({ product: product.id }), {
             preserveScroll: true,
         });
     }
@@ -52,7 +55,7 @@ export default function ProductVariantCreatePage({ product }: Props) {
                             return (
                                 <>
                                     <Link
-                                        href={variantsRoutes.index.url({ product: product.id })}
+                                        href={variantsIndex.url({ product: product.id })}
                                         className="text-sm text-muted-foreground hover:underline flex items-center gap-1"
                                     >
                                         <ChevronRight className="size-4 rotate-180" />
@@ -163,7 +166,7 @@ export default function ProductVariantCreatePage({ product }: Props) {
                                             {processing ? 'Creating...' : 'Create Variant'}
                                         </Button>
                                         <Link
-                                            href={variantsRoutes.index.url({ product: product.id })}
+                                            href={variantsIndex.url({ product: product.id })}
                                             className="flex-1 rounded-md border px-4 py-2 text-sm font-medium text-center hover:bg-muted"
                                         >
                                             Cancel

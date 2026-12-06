@@ -7,7 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from '@/components/link';
 import { ChevronRight } from 'lucide-react';
-import { variants as variantsRoutes } from '@/routes/products';
+import {
+    index as variantsIndex,
+    update as variantsUpdate,
+} from '@/routes/products/variants';
 
 type Props = {
     product: {
@@ -39,7 +42,7 @@ export default function ProductVariantEditPage({ product, variant }: Props) {
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.put(variantsRoutes.update.url({ product: product.id, variant: variant.id }), {
+        form.put(variantsUpdate.url({ product: product.id, variant: variant.id }), {
             preserveScroll: true,
         });
     }
@@ -62,7 +65,7 @@ export default function ProductVariantEditPage({ product, variant }: Props) {
                             return (
                                 <>
                                     <Link
-                                        href={variantsRoutes.index.url({ product: product.id })}
+                                        href={variantsIndex.url({ product: product.id })}
                                         className="text-sm text-muted-foreground hover:underline flex items-center gap-1"
                                     >
                                         <ChevronRight className="size-4 rotate-180" />
@@ -173,7 +176,7 @@ export default function ProductVariantEditPage({ product, variant }: Props) {
                                             {processing ? 'Saving...' : 'Save Changes'}
                                         </Button>
                                         <Link
-                                            href={variantsRoutes.index.url({ product: product.id })}
+                                            href={variantsIndex.url({ product: product.id })}
                                             className="flex-1 rounded-md border px-4 py-2 text-sm font-medium text-center hover:bg-muted"
                                         >
                                             Cancel

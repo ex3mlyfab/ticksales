@@ -5,7 +5,8 @@ import Heading from '@/components/heading';
 
 import { Button } from '@/components/ui/button';
 import Link from '@/components/link';
-import { update, index, variants as variantsRoutes } from '@/routes/products';
+import { update, index } from '@/routes/products';
+import { index as variantsIndex } from '@/routes/products/variants';
 import { Package } from 'lucide-react';
 
 
@@ -400,7 +401,7 @@ export default function ProductEditPage({
                                     </Label>
                                     {form.data.has_variants && canUpdate && (
                                         <Link
-                                            href={variantsRoutes.index.url({ product: product.id })}
+                                            href={variantsIndex.url({ product: product.id })}
                                             className="ml-2 flex items-center gap-1 text-xs text-primary hover:underline"
                                         >
                                             <Package className="size-3" />
