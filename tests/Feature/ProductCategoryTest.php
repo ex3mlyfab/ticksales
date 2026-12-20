@@ -32,7 +32,6 @@ test('authenticated users can create a product category', function () {
     $response = actingAs($user)
         ->withSession(['active_tenant_id' => $tenant->id])
         ->post('/product-categories', [
-            'tenant_id' => $tenant->id,
             'name' => 'Electronics',
             'slug' => 'electronics',
             'description' => 'Electronic devices and gadgets',
@@ -40,7 +39,7 @@ test('authenticated users can create a product category', function () {
             'is_active' => true,
         ]);
 
-    $response->assertRedirect(route('product-categories.index'));
+    $response->assertSessionHasNoErrors()->assertRedirect(route('product-categories.index'));
 
     $category = ProductCategory::query()->where('name', 'Electronics')->first();
 
@@ -67,13 +66,13 @@ test('authenticated users can update a product category', function () {
     actingAs($user)
         ->withSession(['active_tenant_id' => $tenant->id])
         ->put('/product-categories/'.$categoryId, [
-            'tenant_id' => $tenant->id,
             'name' => 'New Name',
             'slug' => 'new-name',
             'description' => 'Updated description',
             'sort_order' => 1,
             'is_active' => true,
         ])
+        ->assertSessionHasNoErrors()
         ->assertRedirect(route('product-categories.index'));
 
     $category->refresh();

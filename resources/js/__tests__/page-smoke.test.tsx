@@ -334,3 +334,29 @@ describe('controlled form pages render and submit to the right route', () => {
         expect(pathOf(capturedRequests[0].url)).toBe('/tax-rates');
     });
 });
+
+it.each([
+    { permissions: ['products.update'], canUpdate: true },
+    { permissions: ['products.view'], canUpdate: false },
+])('shows variant actions according to products.update permission', async ({ permissions, canUpdate }) => {
+    const { default: ProductVariantsIndex } = await import('../pages/products/variants/index');
+    const container = await renderPage(ProductVariantsIndex, {
+        product: { id: 'product_1', name: 'T-shirt' },
+        variants: [{
+            id: 'variant_1',
+            name: 'Small',
+            sku: null,
+            barcode: null,
+            cost_price: null,
+            selling_price: null,
+            image_path: null,
+            is_active: true,
+            created_at: null,
+        }],
+        permissions,
+    });
+
+    expect(container.textContent?.includes('Add Variant')).toBe(canUpdate);
+    expect(Boolean(container.querySelector('[title="Edit variant"]'))).toBe(canUpdate);
+    expect(Boolean(container.querySelector('[title="Delete variant"]'))).toBe(canUpdate);
+});

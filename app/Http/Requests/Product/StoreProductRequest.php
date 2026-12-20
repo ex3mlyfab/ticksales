@@ -36,7 +36,7 @@ class StoreProductRequest extends FormRequest
             'brand_id' => ['nullable', 'string', $this->existsInTenant('product_brands')],
             'unit_id' => ['nullable', 'string', $this->existsInTenant('product_units')],
             'tax_rate_id' => ['nullable', 'string', $this->existsInTenant('tax_rates')],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', $uniqueInTenant()],
             'sku' => ['nullable', 'string', 'max:50', $uniqueInTenant()],
             'barcode' => ['nullable', 'string', 'max:100', $uniqueInTenant()],
             'description' => [

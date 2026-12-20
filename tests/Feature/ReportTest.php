@@ -55,6 +55,7 @@ test('storefront analytics report is tenant scoped and aggregates funnel and pro
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('reports/storefront-analytics')
+            ->where('enabled', false)
             ->where('summary.sessions', 4)
             ->where('summary.events', 4)
             ->where('summary.paid_orders', 1)

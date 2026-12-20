@@ -7,9 +7,54 @@ use App\Models\ProductUnit;
 use App\Models\TaxRate;
 use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+
+test('product creation and editing require a unique name within the current tenant', function () {
+    $tenant = Tenant::factory()->create();
+    $user = User::factory()->create();
+    $product = Product::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Original']);
+    Product::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Taken']);
+    Product::factory()->create(['name' => 'Shared']);
+    Product::factory()->create(['name' => 'Shared at creation']);
+
+    attachUserToTenant($user, $tenant);
+    actingAs($user)->withSession(['active_tenant_id' => $tenant->id]);
+
+    $details = [
+        'cost_price' => 1,
+        'selling_price' => 2,
+        'has_variants' => false,
+        'track_inventory' => true,
+        'alert_quantity' => 0,
+        'is_active' => true,
+    ];
+
+    $this->post(route('products.store'), [...$details, 'name' => 'Taken'])
+        ->assertSessionHasErrors('name');
+    $this->put(route('products.update', $product), [...$details, 'name' => 'Taken'])
+        ->assertSessionHasErrors('name');
+    $this->put(route('products.update', $product), [...$details, 'name' => 'Original'])
+        ->assertSessionHasNoErrors();
+    $this->put(route('products.update', $product), [...$details, 'name' => 'Shared'])
+        ->assertSessionHasNoErrors();
+    $this->post(route('products.store'), [...$details, 'name' => 'Shared at creation'])
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh()->name)->toBe('Shared');
+    $this->assertDatabaseHas('products', ['tenant_id' => $tenant->id, 'name' => 'Shared at creation']);
+});
+
+test('the database rejects duplicate product names within a tenant even after soft deletion', function () {
+    $product = Product::factory()->create(['name' => 'Reserved']);
+    Product::factory()->create(['name' => $product->name]);
+    $product->delete();
+
+    expect(fn () => Product::factory()->create(['tenant_id' => $product->tenant_id, 'name' => $product->name]))
+        ->toThrow(UniqueConstraintViolationException::class);
+});
 
 test('unauthenticated users cannot access products', function () {
     get('/products')->assertRedirect('/login');

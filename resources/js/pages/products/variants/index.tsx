@@ -33,7 +33,7 @@ type Props = {
 };
 
 export default function ProductVariantsIndex({ product, variants }: Props) {
-    const { canUpdate } = usePage().props.permissions as { canUpdate: boolean };
+    const canUpdate = usePage().props.permissions?.includes('products.update');
 
     const [deleteVariantId, setDeleteVariantId] = useState<string | null>(null);
 

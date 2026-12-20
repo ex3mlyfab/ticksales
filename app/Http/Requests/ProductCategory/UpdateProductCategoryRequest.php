@@ -25,7 +25,6 @@ class UpdateProductCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tenant_id' => ['required', 'string'],
             'parent_id' => ['nullable', 'string', $this->existsInTenant('product_categories')],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255'],

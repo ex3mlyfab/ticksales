@@ -7,13 +7,16 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProductVariantController extends Controller
 {
-    public function index(Product $product): Response
+    public function index(Request $request, Product $product): Response
     {
+        $this->ensureProductBelongsToTenant($request, $product);
+
         $variants = $product->variants()->latest()->get()->map(fn (ProductVariant $variant) => [
             'id' => $variant->id,
             'name' => $variant->name,
@@ -35,8 +38,10 @@ class ProductVariantController extends Controller
         ]);
     }
 
-    public function create(Product $product): Response
+    public function create(Request $request, Product $product): Response
     {
+        $this->ensureProductBelongsToTenant($request, $product);
+
         return Inertia::render('products/variants/create', [
             'product' => [
                 'id' => $product->id,
@@ -47,34 +52,23 @@ class ProductVariantController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'sku' => ['nullable', 'string', 'max:100', 'unique:product_variants,sku,'.$product->id.',product_id'],
-            'barcode' => ['nullable', 'string', 'max:100', 'unique:product_variants,barcode,'.$product->id.',product_id'],
-            'cost_price' => ['nullable', 'numeric', 'min:0'],
-            'selling_price' => ['nullable', 'numeric', 'min:0'],
-            'image_path' => ['nullable', 'string', 'max:500'],
-            'is_active' => ['boolean'],
-        ]);
+        $this->ensureProductBelongsToTenant($request, $product);
+
+        $validated = $this->validateVariant($request, $product);
 
         $product->variants()->create([
+            ...$validated,
             'tenant_id' => $product->tenant_id,
-            'product_id' => $product->id,
-            'name' => $validated['name'],
-            'sku' => $validated['sku'],
-            'barcode' => $validated['barcode'],
-            'cost_price' => $validated['cost_price'],
-            'selling_price' => $validated['selling_price'],
-            'image_path' => $validated['image_path'],
-            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         return redirect()->route('products.variants.index', $product)
             ->with('success', 'Product variant created successfully.');
     }
 
-    public function edit(Product $product, ProductVariant $variant): Response
+    public function edit(Request $request, Product $product, ProductVariant $variant): Response
     {
+        $this->ensureProductBelongsToTenant($request, $product);
+
         return Inertia::render('products/variants/edit', [
             'product' => [
                 'id' => $product->id,
@@ -95,27 +89,46 @@ class ProductVariantController extends Controller
 
     public function update(Request $request, Product $product, ProductVariant $variant): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'sku' => ['nullable', 'string', 'max:100', 'unique:product_variants,sku,'.$variant->id],
-            'barcode' => ['nullable', 'string', 'max:100', 'unique:product_variants,barcode,'.$variant->id],
-            'cost_price' => ['nullable', 'numeric', 'min:0'],
-            'selling_price' => ['nullable', 'numeric', 'min:0'],
-            'image_path' => ['nullable', 'string', 'max:500'],
-            'is_active' => ['boolean'],
-        ]);
+        $this->ensureProductBelongsToTenant($request, $product);
 
-        $variant->update($validated);
+        $variant->update($this->validateVariant($request, $product, $variant));
 
         return redirect()->route('products.variants.index', $product)
             ->with('success', 'Product variant updated successfully.');
     }
 
-    public function destroy(Product $product, ProductVariant $variant): RedirectResponse
+    public function destroy(Request $request, Product $product, ProductVariant $variant): RedirectResponse
     {
+        $this->ensureProductBelongsToTenant($request, $product);
+
         $variant->delete();
 
         return redirect()->route('products.variants.index', $product)
             ->with('success', 'Product variant deleted successfully.');
+    }
+
+    private function ensureProductBelongsToTenant(Request $request, Product $product): void
+    {
+        abort_unless($product->tenant_id === $request->attributes->get('tenant')?->id, 403);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateVariant(Request $request, Product $product, ?ProductVariant $variant = null): array
+    {
+        $uniqueInTenant = fn () => Rule::unique(ProductVariant::class)
+            ->where('tenant_id', $product->tenant_id)
+            ->ignore($variant?->id);
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'sku' => ['nullable', 'string', 'max:100', $uniqueInTenant()],
+            'barcode' => ['nullable', 'string', 'max:100', $uniqueInTenant()],
+            'cost_price' => ['nullable', 'numeric', 'min:0'],
+            'selling_price' => ['nullable', 'numeric', 'min:0'],
+            'image_path' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['boolean'],
+        ]);
     }
 }

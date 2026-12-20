@@ -176,7 +176,7 @@ class ReportController extends Controller
             ->values();
 
         return Inertia::render('reports/storefront-analytics', [
-            'enabled' => $tenant->tenantSetting->is_storefront_analytics_enabled,
+            'enabled' => $tenant->tenantSetting?->is_storefront_analytics_enabled ?? false,
             'summary' => [
                 'sessions' => $events->pluck('session_hash')->unique()->count(),
                 'events' => $events->count(),

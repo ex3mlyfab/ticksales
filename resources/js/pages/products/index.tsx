@@ -1,7 +1,8 @@
-﻿import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import Link from '@/components/link';
 import { create, edit, destroy } from '@/routes/products';
+import { create as createImport } from '@/routes/products/import';
 
 interface Product {
     id: string;
@@ -30,6 +31,8 @@ interface Props {
 }
 
 export default function ProductIndexPage({ products }: Props) {
+    const { permissions } = usePage().props as { permissions?: string[] };
+
     return (
         <>
             <Head title="Products" />
@@ -42,14 +45,24 @@ export default function ProductIndexPage({ products }: Props) {
                 />
 
                 <div className="rounded-xl border bg-card p-6 shadow-sm">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold">Products</h2>
-                        <Link
-                            href={create.url()}
-                            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                        >
-                            Create Product
-                        </Link>
+                        <div className="flex flex-wrap gap-2">
+                            {permissions?.includes('products.create') && (
+                                <Link
+                                    href={createImport.url()}
+                                    className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                                >
+                                    Import products
+                                </Link>
+                            )}
+                            <Link
+                                href={create.url()}
+                                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                            >
+                                Create Product
+                            </Link>
+                        </div>
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">
                         Browse and manage all products for your tenant.

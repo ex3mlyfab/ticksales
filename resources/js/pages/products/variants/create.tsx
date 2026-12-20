@@ -1,4 +1,4 @@
-import { Form, Head, useForm } from '@inertiajs/react';
+import { Head, setLayoutProps, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from '@/components/link';
 import { ChevronRight } from 'lucide-react';
+import { index as productsIndex } from '@/routes/products';
 import {
     index as variantsIndex,
     store as variantsStore,
@@ -20,6 +21,14 @@ type Props = {
 };
 
 export default function ProductVariantCreatePage({ product }: Props) {
+    setLayoutProps({
+        breadcrumbs: [
+            { title: 'Products', href: productsIndex.url() },
+            { title: 'Variants', href: variantsIndex.url({ product: product.id }) },
+            { title: 'Add Variant', href: '' },
+        ],
+    });
+
     const form = useForm({
         name: '',
         sku: '',
@@ -181,11 +190,3 @@ export default function ProductVariantCreatePage({ product }: Props) {
         </>
     );
 }
-
-ProductVariantCreatePage.layout = {
-    breadcrumbs: [
-        { title: 'Products', href: '/products' },
-        { title: 'Variants', href: `/products/${product.id}/variants` },
-        { title: 'Add Variant', href: '' },
-    ],
-};
